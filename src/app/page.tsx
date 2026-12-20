@@ -1,14 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PackageSearch, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  ArrowUp,
+  PackageSearch,
+  SlidersHorizontal,
+} from "lucide-react";
 import { BentoHero } from "@/components/catalog/Hero";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductSkeleton } from "@/components/catalog/ProductSkeleton";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { PRODUCTS } from "@/data/products";
+import { useShopStore } from "@/store/useShopStore";
 import type { ProductCategory } from "@/types/shop";
 
 type SortOption = "featured" | "price-asc" | "price-desc" | "discount-desc";
@@ -31,18 +42,39 @@ const PRICE_FILTERS: Array<{ id: PriceFilter; label: string }> = [
 
 export default function ProductListingPage() {
   const [isLoading, setIsLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
+  const searchQuery = useShopStore((s) => s.searchQuery);
+  const setSearchQuery = useShopStore((s) => s.setSearchQuery);
   const [selectedCategory, setSelectedCategory] = useState<
     ProductCategory | "All"
   >("All");
   const [priceFilter, setPriceFilter] = useState<PriceFilter>("all");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [showBackToFilters, setShowBackToFilters] = useState(false);
 
   const gridRef = useRef<HTMLElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsLoading(false), 320);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const target = controlsRef.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowBackToFilters(
+          !entry.isIntersecting && entry.boundingClientRect.top < 0
+        );
+      },
+      { threshold: 0 }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -82,11 +114,13 @@ export default function ProductListingPage() {
     });
   }, [searchQuery, selectedCategory, priceFilter, sortBy]);
 
+  const activeFilterCount =
+    (selectedCategory !== "All" ? 1 : 0) +
+    (priceFilter !== "all" ? 1 : 0) +
+    (sortBy !== "featured" ? 1 : 0);
+
   const hasActiveFilters =
-    searchQuery.trim() !== "" ||
-    selectedCategory !== "All" ||
-    priceFilter !== "all" ||
-    sortBy !== "featured";
+    searchQuery.trim() !== "" || activeFilterCount > 0;
 
   const resetFilters = () => {
     setSearchQuery("");
@@ -114,98 +148,109 @@ export default function ProductListingPage() {
           aria-label="Product catalogue"
           className="mx-auto mt-8 max-w-[1440px] px-4 sm:px-6 lg:px-8"
         >
-          <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="relative w-full lg:max-w-sm">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-ink"
-                  aria-hidden="true"
-                />
-                <Input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search sneakers, overshirts, brands..."
-                  aria-label="Search products"
-                  className="h-10 border-border bg-canvas pr-9 pl-9 text-sm text-ink placeholder:text-muted-ink"
-                />
-                {searchQuery && (
+          <div ref={controlsRef}>
+            {/* Mobile Compact Filter Modal Trigger */}
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3.5 lg:hidden">
+              <div className="flex items-center gap-3 text-xs font-medium text-muted-ink tabular-nums">
+                <span>
+                  Showing{" "}
+                  <strong className="text-ink">{filteredProducts.length}</strong>{" "}
+                  of {PRODUCTS.length} items
+                </span>
+                {hasActiveFilters && (
                   <button
                     type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Clear search"
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-muted-ink hover:text-ink"
+                    onClick={resetFilters}
+                    className="font-bold text-crimson underline-offset-4 hover:underline"
                   >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    Reset
                   </button>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-ink">
-                  <SlidersHorizontal
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                  <span>Price:</span>
-                </div>
-                <select
-                  aria-label="Filter by price range"
-                  value={priceFilter}
-                  onChange={(e) =>
-                    setPriceFilter(e.target.value as PriceFilter)
-                  }
-                  className="h-10 rounded-md border border-border bg-canvas px-3 text-xs font-semibold text-ink"
-                >
-                  {PRICE_FILTERS.map((pf) => (
-                    <option key={pf.id} value={pf.id}>
-                      {pf.label}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  aria-label="Sort products"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="h-10 rounded-md border border-border bg-canvas px-3 text-xs font-semibold text-ink"
-                >
-                  <option value="featured">Sort: Featured</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="discount-desc">Discount: High to Low</option>
-                </select>
-              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setMobileFiltersOpen(true)}
+                className="h-10 shrink-0 gap-2 border-border bg-canvas px-4 text-xs font-bold text-ink hover:bg-secondary"
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-crimson px-1.5 text-[11px] font-bold text-crimson-foreground tabular-nums">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </Button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-              <div
-                role="tablist"
-                aria-label="Product categories"
-                className="flex flex-wrap gap-2"
-              >
-                {CATEGORIES.map((category) => {
-                  const isActive = selectedCategory === category;
-                  return (
-                    <button
-                      key={category}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setSelectedCategory(category)}
-                      className={`h-9 rounded-full border px-4 text-xs font-bold transition-colors ${
-                        isActive
-                          ? "border-crimson bg-crimson text-crimson-foreground"
-                          : "border-border bg-canvas text-ink hover:border-ink/40"
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  );
-                })}
+            {/* Desktop Filter Bar */}
+            <div className="hidden rounded-2xl border border-border bg-surface p-5 lg:block">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div
+                  role="tablist"
+                  aria-label="Product categories"
+                  className="flex flex-wrap gap-2"
+                >
+                  {CATEGORIES.map((category) => {
+                    const isActive = selectedCategory === category;
+                    return (
+                      <button
+                        key={category}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setSelectedCategory(category)}
+                        className={`h-9 rounded-full border px-4 text-xs font-bold transition-colors ${
+                          isActive
+                            ? "border-crimson bg-crimson text-crimson-foreground"
+                            : "border-border bg-canvas text-ink hover:border-ink/40"
+                        }`}
+                      >
+                        {category}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-ink">
+                    <SlidersHorizontal
+                      className="h-3.5 w-3.5"
+                      aria-hidden="true"
+                    />
+                    <span>Price:</span>
+                  </div>
+                  <select
+                    aria-label="Filter by price range"
+                    value={priceFilter}
+                    onChange={(e) =>
+                      setPriceFilter(e.target.value as PriceFilter)
+                    }
+                    className="h-10 rounded-md border border-border bg-canvas px-3 text-xs font-semibold text-ink"
+                  >
+                    {PRICE_FILTERS.map((pf) => (
+                      <option key={pf.id} value={pf.id}>
+                        {pf.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label="Sort products"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as SortOption)}
+                    className="h-10 rounded-md border border-border bg-canvas px-3 text-xs font-semibold text-ink"
+                  >
+                    <option value="featured">Sort: Featured</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="discount-desc">Discount: High to Low</option>
+                  </select>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3 text-xs font-medium text-muted-ink tabular-nums">
+              <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs font-medium text-muted-ink tabular-nums">
                 <span>
                   Showing{" "}
                   <strong className="text-ink">
@@ -219,12 +264,112 @@ export default function ProductListingPage() {
                     onClick={resetFilters}
                     className="font-bold text-crimson underline-offset-4 hover:underline"
                   >
-                    Reset
+                    Reset all filters
                   </button>
                 )}
               </div>
             </div>
           </div>
+
+          {/* Mobile Filters Modal */}
+          <Dialog
+            open={mobileFiltersOpen}
+            onOpenChange={setMobileFiltersOpen}
+          >
+            <DialogContent className="max-h-[85vh] overflow-y-auto bg-surface p-5 sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle className="font-display text-xl font-bold text-ink">
+                  Filter & Sort
+                </DialogTitle>
+              </DialogHeader>
+
+              <div className="space-y-5 py-2">
+                <div>
+                  <p className="mb-2 text-xs font-bold text-ink">Category</p>
+                  <div className="flex flex-wrap gap-2">
+                    {CATEGORIES.map((category) => {
+                      const isActive = selectedCategory === category;
+                      return (
+                        <button
+                          key={category}
+                          type="button"
+                          onClick={() => setSelectedCategory(category)}
+                          className={`h-9 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+                            isActive
+                              ? "border-crimson bg-crimson text-crimson-foreground"
+                              : "border-border bg-canvas text-ink"
+                          }`}
+                        >
+                          {category}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-bold text-ink">Price Range</p>
+                  <div className="flex flex-wrap gap-2">
+                    {PRICE_FILTERS.map((pf) => {
+                      const isActive = priceFilter === pf.id;
+                      return (
+                        <button
+                          key={pf.id}
+                          type="button"
+                          onClick={() => setPriceFilter(pf.id)}
+                          className={`h-9 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+                            isActive
+                              ? "border-ink bg-ink text-surface"
+                              : "border-border bg-canvas text-ink"
+                          }`}
+                        >
+                          {pf.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="mobile-sort-select"
+                    className="mb-2 block text-xs font-bold text-ink"
+                  >
+                    Sort By
+                  </label>
+                  <select
+                    id="mobile-sort-select"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as SortOption)}
+                    className="h-10 w-full rounded-md border border-border bg-canvas px-3 text-xs font-semibold text-ink"
+                  >
+                    <option value="featured">Featured</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="discount-desc">Discount: High to Low</option>
+                  </select>
+                </div>
+              </div>
+
+              <DialogFooter className="flex-row gap-2 sm:justify-between">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={resetFilters}
+                  className="h-10 flex-1 border-border bg-canvas text-xs font-bold text-ink"
+                >
+                  Reset
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  className="h-10 flex-1 bg-ink text-xs font-bold text-surface hover:bg-ink/90"
+                >
+                  Show {filteredProducts.length} items
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
           {isLoading ? (
             <div
@@ -264,6 +409,24 @@ export default function ProductListingPage() {
           )}
         </section>
       </main>
+
+      {/* Floating "Add filters" Scroll-Up Notification Button (Mobile + Desktop) */}
+      {showBackToFilters && (
+        <button
+          type="button"
+          onClick={jumpToGrid}
+          aria-label="Scroll up to add filters"
+          className="fixed top-[7.5rem] left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border border-ink bg-ink px-4 py-2 text-xs font-bold text-surface shadow-md transition-transform hover:-translate-y-0.5 md:top-20"
+        >
+          <ArrowUp className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
+          <span>Add filters</span>
+          {activeFilterCount > 0 && (
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-crimson px-1.5 text-[11px] font-bold text-crimson-foreground tabular-nums">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
+      )}
     </div>
   );
 }

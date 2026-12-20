@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Check, Heart, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { formatINR } from '@/lib/pricing';
-import { useShopStore } from '@/store/useShopStore';
-import type { Product } from '@/types/shop';
+import { useState } from "react";
+import Link from "next/link";
+import { Check, Heart, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatINR } from "@/lib/pricing";
+import { useShopStore } from "@/store/useShopStore";
+import type { Product } from "@/types/shop";
 
 interface ProductCardProps {
   product: Product;
@@ -14,7 +14,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const [selectedVariantId, setSelectedVariantId] = useState(
-    product.variants[0]?.id ?? ''
+    product.variants[0]?.id ?? "",
   );
   const [isHovered, setIsHovered] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
@@ -54,7 +54,6 @@ export function ProductCard({ product }: ProductCardProps) {
       className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-3.5 transition-colors hover:border-ink/40 sm:p-4"
     >
       <div>
-        {/* Image Frame */}
         <div className="relative aspect-[4/4] w-full overflow-hidden rounded-lg border border-border bg-canvas">
           <img
             src={displayImage}
@@ -80,14 +79,13 @@ export function ProductCard({ product }: ProductCardProps) {
           >
             <Heart
               className={`h-4 w-4 ${
-                isWishlisted ? 'fill-crimson text-crimson' : 'text-ink'
+                isWishlisted ? "fill-crimson text-crimson" : "text-ink"
               }`}
               aria-hidden="true"
             />
           </button>
         </div>
 
-        {/* Metadata */}
         <div className="mt-3.5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-bold tracking-wide text-muted-ink">
@@ -104,7 +102,6 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </h3>
 
-          {/* Price Row */}
           <div className="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">
             <span className="text-base font-extrabold text-ink sm:text-lg">
               {formatINR(product.price)}
@@ -118,10 +115,9 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         </div>
 
-        {/* Inline Variant Selector */}
         <div className="mt-3.5">
           <p className="mb-1.5 text-[11px] font-medium text-muted-ink">
-            Variant:{' '}
+            Variant:{" "}
             <span className="font-semibold text-ink">
               {selectedVariant?.label}
             </span>
@@ -142,8 +138,8 @@ export function ProductCard({ product }: ProductCardProps) {
                   onClick={() => setSelectedVariantId(variant.id)}
                   className={`inline-flex h-8 min-w-9 items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition-colors ${
                     isSelected
-                      ? 'border-ink bg-ink text-surface'
-                      : 'border-border bg-canvas text-ink hover:border-ink/50'
+                      ? "border-ink bg-ink text-surface"
+                      : "border-border bg-canvas text-ink hover:border-ink/50"
                   }`}
                 >
                   <span
@@ -159,14 +155,13 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       </div>
 
-      {/* Add to Bag CTA */}
       <div className="mt-4 flex items-center gap-2">
         <Button
           onClick={handleAdd}
           className={`h-10 flex-1 gap-1.5 rounded-md text-xs font-bold transition-colors ${
             justAdded
-              ? 'bg-crimson text-crimson-foreground hover:bg-crimson'
-              : 'bg-ink text-surface hover:bg-ink/90'
+              ? "bg-crimson text-crimson-foreground hover:bg-crimson"
+              : "bg-ink text-surface hover:bg-ink/90"
           }`}
         >
           {justAdded ? (

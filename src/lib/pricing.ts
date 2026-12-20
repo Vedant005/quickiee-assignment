@@ -14,6 +14,10 @@ export function formatINR(amount: number): string {
   return `₹${Math.round(amount).toLocaleString('en-IN')}`;
 }
 
+export function generateOrderId(): string {
+  return `LE-${Date.now().toString().slice(-6)}`;
+}
+
 export function evaluateCoupon(
   coupon: Coupon,
   subtotal: number

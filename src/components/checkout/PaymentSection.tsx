@@ -142,13 +142,6 @@ export function PaymentSection({
             Payment Method
           </h2>
         </div>
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-ink">
-          <ShieldCheck
-            className="h-3.5 w-3.5 text-emerald-700"
-            aria-hidden="true"
-          />
-          Mocked payment · No real card data stored
-        </span>
       </div>
 
       <div

@@ -26,7 +26,7 @@ export function BentoHero({ onSelectCategory, onJumpToGrid }: HeroProps) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 sm:p-8 lg:col-span-7 lg:p-10">
           <div>
-            <h1 className="font-display text-4xl font-extrabold leading-[0.98] tracking-tight text-ink sm:text-5xl xl:text-6xl">
+            <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-normal text-ink sm:text-5xl xl:text-6xl">
               Utility Drop.
               <br />
               Up to 42% Off.

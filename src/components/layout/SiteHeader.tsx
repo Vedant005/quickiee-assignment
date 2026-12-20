@@ -67,7 +67,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-5">
           <Link
             href="/"
-            className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-2xl"
+            className="font-display text-lg font-extrabold tracking-wide text-ink sm:text-2xl"
           >
             Quickieee
           </Link>

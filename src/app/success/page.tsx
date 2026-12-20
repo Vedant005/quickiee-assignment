@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatINR } from "@/lib/pricing";
+import { downloadOrderReceiptPdf } from "@/lib/receiptPdf";
 import { useShopStore } from "@/store/useShopStore";
 
 export default function SuccessPage() {
@@ -33,44 +34,7 @@ export default function SuccessPage() {
 
   const handleDownloadReceipt = () => {
     if (!lastOrder) return;
-    const lines = [
-      "Quickiee — ORDER RECEIPT",
-      `Order ID: ${lastOrder.orderId}`,
-      `Date: ${lastOrder.createdAt}`,
-      `Payment Method: ${lastOrder.paymentSummary}`,
-      `Estimated Delivery: ${lastOrder.estimatedDelivery} (${lastOrder.deliverySlot.label})`,
-      "",
-      "DELIVER TO:",
-      `${lastOrder.address.fullName} (${lastOrder.address.phone})`,
-      `${lastOrder.address.line1}${lastOrder.address.line2 ? `, ${lastOrder.address.line2}` : ""}`,
-      `${lastOrder.address.city}, ${lastOrder.address.state} - ${lastOrder.address.pincode}`,
-      "",
-      "ITEMS:",
-      ...lastOrder.items.map(
-        (item) =>
-          `- ${item.brand} ${item.name} (${item.variantLabel}) x${item.quantity}: ${formatINR(item.unitPrice * item.quantity)}`,
-      ),
-      "",
-      `Total MRP: ${formatINR(lastOrder.totals.totalMrp)}`,
-      `Product Discount: -${formatINR(lastOrder.totals.productDiscount)}`,
-      ...(lastOrder.totals.couponDiscount > 0
-        ? [
-            `Coupon (${lastOrder.appliedCouponCode}): -${formatINR(lastOrder.totals.couponDiscount)}`,
-          ]
-        : []),
-      `Delivery Fee: ${lastOrder.totals.deliveryFee === 0 ? "FREE" : formatINR(lastOrder.totals.deliveryFee)}`,
-      `Amount Paid: ${formatINR(lastOrder.totals.amountPayable)}`,
-    ];
-
-    const blob = new Blob([lines.join("\n")], {
-      type: "text/plain;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${lastOrder.orderId}-receipt.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadOrderReceiptPdf(lastOrder);
   };
 
   return (
@@ -278,7 +242,7 @@ export default function SuccessPage() {
                 className="h-11 gap-2 border-border bg-canvas px-4 text-xs font-bold text-ink hover:bg-secondary"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Download Receipt</span>
+                <span>Download Receipt (PDF)</span>
               </Button>
 
               <Button

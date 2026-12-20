@@ -1,9 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Heart, ShoppingBag, ArrowRight, Trash2 } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Heart,
+  ShoppingBag,
+  ArrowRight,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -25,9 +33,12 @@ const FLOW_STEPS = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const hasHydrated = useShopStore((s) => s.hasHydrated);
   const bag = useShopStore((s) => s.bag);
   const wishlist = useShopStore((s) => s.wishlist);
+  const searchQuery = useShopStore((s) => s.searchQuery);
+  const setSearchQuery = useShopStore((s) => s.setSearchQuery);
   const toggleWishlist = useShopStore((s) => s.toggleWishlist);
   const addToBag = useShopStore((s) => s.addToBag);
 
@@ -39,20 +50,31 @@ export function SiteHeader() {
     ? PRODUCTS.filter((p) => wishlist.includes(p.id))
     : [];
 
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pathname !== "/") {
+      router.push("/");
+    }
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-5">
           <Link
             href="/"
-            className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl"
+            className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-2xl"
           >
-            QUICKIEEE
+            Quickieee
           </Link>
 
           <nav
             aria-label="Checkout progress"
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-1 xl:flex"
           >
             {FLOW_STEPS.map((step, index) => {
               const isActive = pathname === step.path;
@@ -81,6 +103,37 @@ export function SiteHeader() {
             })}
           </nav>
         </div>
+
+        {/* Desktop Search Bar */}
+        <form
+          onSubmit={handleSearchSubmit}
+          role="search"
+          aria-label="Search store products"
+          className="relative hidden flex-1 md:block md:max-w-sm lg:max-w-md"
+        >
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-ink"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder="Search sneakers, overshirts, brands..."
+            aria-label="Search products"
+            className="h-10 border-border bg-canvas pr-9 pl-9 text-sm text-ink placeholder:text-muted-ink"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-muted-ink hover:text-ink"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </form>
 
         <div className="flex items-center gap-2 sm:gap-3">
           <Sheet>
@@ -206,6 +259,39 @@ export function SiteHeader() {
             )}
           </Link>
         </div>
+      </div>
+
+      {/* Mobile Search Bar */}
+      <div className="border-t border-border px-4 py-2.5 md:hidden">
+        <form
+          onSubmit={handleSearchSubmit}
+          role="search"
+          aria-label="Search store products on mobile"
+          className="relative"
+        >
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-ink"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder="Search sneakers, overshirts, brands..."
+            aria-label="Search products"
+            className="h-10 border-border bg-canvas pr-9 pl-9 text-sm text-ink placeholder:text-muted-ink"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-muted-ink hover:text-ink"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </form>
       </div>
     </header>
   );

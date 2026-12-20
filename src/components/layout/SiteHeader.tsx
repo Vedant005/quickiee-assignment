@@ -69,7 +69,7 @@ export function SiteHeader() {
             href="/"
             className="font-display text-lg font-extrabold tracking-wide text-ink sm:text-2xl"
           >
-            Quickieee
+            Quickiee
           </Link>
 
           <nav

@@ -54,13 +54,19 @@ export function ProductCard({ product }: ProductCardProps) {
       className="group flex flex-col justify-between rounded-xl border border-border bg-surface p-3.5 transition-colors hover:border-ink/40 sm:p-4"
     >
       <div>
-        <div className="relative aspect-[4/4] w-full overflow-hidden rounded-lg border border-border bg-canvas">
-          <img
-            src={displayImage}
-            alt={`${product.brand} ${product.name}`}
-            loading="lazy"
-            className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
-          />
+        <div className="relative aspect-4/4 w-full overflow-hidden rounded-lg border border-border bg-canvas">
+          <Link
+            href={`/product/${product.id}`}
+            className="block h-full w-full"
+            aria-label={`View ${product.brand} ${product.name}`}
+          >
+            <img
+              src={displayImage}
+              alt={`${product.brand} ${product.name}`}
+              loading="lazy"
+              className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          </Link>
 
           <span className="absolute top-2.5 left-2.5 rounded bg-ink px-2 py-0.5 text-[11px] font-bold text-surface tabular-nums">
             -{product.discountPercent}%
@@ -99,7 +105,12 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
 
           <h3 className="mt-1 line-clamp-1 text-sm font-bold text-ink sm:text-base">
-            {product.name}
+            <Link
+              href={`/product/${product.id}`}
+              className="hover:text-crimson transition-colors"
+            >
+              {product.name}
+            </Link>
           </h3>
 
           <div className="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">

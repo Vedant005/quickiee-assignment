@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Truck, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PRODUCTS } from "@/data/products";
@@ -42,7 +43,7 @@ export function BentoHero({ onSelectCategory, onJumpToGrid }: HeroProps) {
               onClick={onJumpToGrid}
               className="h-11 gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-surface hover:bg-ink/90"
             >
-              <span>Shop All 14 Drops</span>
+              <span>Shop All {PRODUCTS.length} Drops</span>
               <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
             </Button>
 
@@ -82,7 +83,12 @@ export function BentoHero({ onSelectCategory, onJumpToGrid }: HeroProps) {
                 {spotlight.discountPercent}% OFF
               </span>
               <h2 className="mt-2.5 font-display text-xl font-bold text-ink sm:text-2xl">
-                {spotlight.name}
+                <Link
+                  href={`/product/${spotlight.id}`}
+                  className="hover:text-crimson transition-colors"
+                >
+                  {spotlight.name}
+                </Link>
               </h2>
               <p className="text-xs font-medium text-muted-ink">
                 {spotlight.brand} · {spotlight.category}
@@ -98,13 +104,16 @@ export function BentoHero({ onSelectCategory, onJumpToGrid }: HeroProps) {
             </div>
           </div>
 
-          <div className="my-4 flex items-center justify-center overflow-hidden rounded-xl border border-border bg-canvas p-4">
+          <Link
+            href={`/product/${spotlight.id}`}
+            className="my-4 flex items-center justify-center overflow-hidden rounded-xl border border-border bg-canvas p-4 transition-colors hover:border-ink/40"
+          >
             <img
               src={spotlight.images[0]}
               alt={spotlight.name}
               className="h-44 w-full object-contain sm:h-52"
             />
-          </div>
+          </Link>
 
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs font-medium text-muted-ink">

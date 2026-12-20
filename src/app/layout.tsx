@@ -24,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LETTEREIGHT — Streetwear, Footwear & Utility Drop",
+  title: "Quickiee — Streetwear, Footwear & Utility Drop",
   description:
     "Curated streetwear, sneakers, and everyday utility gear with instant bag, coupons, and checkout.",
 };

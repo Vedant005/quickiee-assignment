@@ -3,7 +3,7 @@ import type { Product } from "@/types/shop";
 export const PRODUCTS: Product[] = [
   {
     id: "prod-1",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Checkered Utility Overshirt",
     category: "Outerwear",
     description:
@@ -191,7 +191,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "prod-5",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Heritage Tartan Flannel",
     category: "Outerwear",
     description:
@@ -564,7 +564,7 @@ export const PRODUCTS: Product[] = [
 
   {
     id: "prod-15",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Alpine Ridge Shell Jacket",
     category: "Outerwear",
     description:
@@ -646,7 +646,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "prod-17",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Crimson Twill Overshirt",
     category: "Outerwear",
     description:
@@ -770,7 +770,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "prod-20",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Moto Leather Bomber",
     category: "Outerwear",
     description: "Matte pebbled faux-leather cropped bomber with ribbed cuffs.",
@@ -884,7 +884,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "prod-23",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Utility Field Vest",
     category: "Outerwear",
     description:
@@ -1001,7 +1001,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "prod-26",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Striped Archive Polo",
     category: "Tees & Shirts",
     description: "Yarn-dyed pique knit polo with contrast collar and boxy fit.",
@@ -1116,7 +1116,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "prod-29",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Relaxed Linen Camp Shirt",
     category: "Tees & Shirts",
     description:
@@ -1198,7 +1198,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "prod-31",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Oxford Utility Shirt",
     category: "Tees & Shirts",
     description: "Crisp Oxford weave with twin utility pockets and curved hem.",
@@ -1302,7 +1302,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "prod-34",
-    brand: "LETTEREIGHT",
+    brand: "Quickiee",
     name: "Studio Graphic Longsleeve",
     category: "Tees & Shirts",
     description:

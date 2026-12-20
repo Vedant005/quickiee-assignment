@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, Lock, ShoppingBag } from "lucide-react";
@@ -34,6 +34,7 @@ export default function CheckoutPage() {
   const selectedAddressId = useShopStore((s) => s.selectedAddressId);
   const selectedSlotId = useShopStore((s) => s.selectedSlotId);
   const setLastOrder = useShopStore((s) => s.setLastOrder);
+  const clearBag = useShopStore((s) => s.clearBag);
 
   const [paymentState, setPaymentState] = useState<PaymentValidationState>({
     valid: false,
@@ -43,6 +44,16 @@ export default function CheckoutPage() {
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const processingLockRef = useRef(false);
+  const paymentTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (paymentTimerRef.current !== null) {
+        window.clearTimeout(paymentTimerRef.current);
+      }
+      processingLockRef.current = false;
+    };
+  }, []);
 
   const handleValidationChange = useCallback((next: PaymentValidationState) => {
     setPaymentState(next);
@@ -121,8 +132,13 @@ export default function CheckoutPage() {
       appliedCouponCode,
     };
 
-    window.setTimeout(() => {
+    paymentTimerRef.current = window.setTimeout(() => {
       setLastOrder(receipt);
+      if (receipt.status === "success") {
+        clearBag();
+      }
+      processingLockRef.current = false;
+      setIsProcessing(false);
       router.push("/success");
     }, 1200);
   };

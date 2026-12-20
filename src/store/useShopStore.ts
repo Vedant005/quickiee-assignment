@@ -29,8 +29,10 @@ interface ShopState {
   lastPaymentMethod: PaymentMethodType;
   lastRemoved: RemovedItemSnapshot | null;
   lastOrder: OrderReceipt | null;
+  searchQuery: string;
 
   setHasHydrated: (hydrated: boolean) => void;
+  setSearchQuery: (query: string) => void;
   addToBag: (productId: string, variantId: string, quantity?: number) => void;
   updateQty: (productId: string, variantId: string, quantity: number) => void;
   changeVariant: (
@@ -88,8 +90,10 @@ export const useShopStore = create<ShopState>()(
       lastPaymentMethod: 'upi',
       lastRemoved: null,
       lastOrder: null,
+      searchQuery: '',
 
       setHasHydrated: (hydrated) => set({ hasHydrated: hydrated }),
+      setSearchQuery: (searchQuery) => set({ searchQuery }),
 
       addToBag: (productId, variantId, quantity = 1) => {
         const { bag, appliedCouponCode } = get();
